@@ -15,17 +15,33 @@ import java.util.List;
 
 public final class ProfileBar {
     private static String selected;
+    private static Screen barScreen;
 
     public static void build(KeyBindsScreen screen, HeaderAndFooterLayout layout, Screen parent) {
         Minecraft client = Minecraft.getInstance();
         if (!Profiles.exists(Profiles.DEFAULT)) Profiles.save(Profiles.DEFAULT, false);
         if (selected == null || !Profiles.list().contains(selected)) selected = Profiles.active();
 
+        barScreen = screen;
         layout.setHeaderHeight(56);
         LinearLayout column = LinearLayout.vertical().spacing(4);
         column.defaultCellSetting().alignHorizontallyCenter();
         column.addChild(new StringWidget(screen.getTitle(), client.font));
-        LinearLayout row = column.addChild(LinearLayout.horizontal().spacing(3));
+        column.addChild(row(screen, parent));
+        layout.addToHeader(column);
+    }
+
+    /** True if this screen already shows the full profile row. */
+    public static boolean hasRow(Screen screen) {
+        return screen == barScreen;
+    }
+
+    /** The profile controls. screen is null when they're shown away from Key Binds. */
+    static LinearLayout row(KeyBindsScreen screen, Screen parent) {
+        Minecraft client = Minecraft.getInstance();
+        if (!Profiles.exists(Profiles.DEFAULT)) Profiles.save(Profiles.DEFAULT, false);
+        if (selected == null || !Profiles.list().contains(selected)) selected = Profiles.active();
+        LinearLayout row = LinearLayout.horizontal().spacing(3);
 
         Button delete = Button.builder(Component.literal("X"), b -> confirm(parent,
             "Delete profile \"" + selected + "\"?", () -> {
@@ -43,11 +59,11 @@ public final class ProfileBar {
 
         row.addChild(Button.builder(Component.literal("Load"), b -> {
             boolean ok = Profiles.load(selected);
-            if (ok) {
+            if (ok && screen != null) {
                 ((KeyBindsScreenAccessor) screen).keybindprofiles$getList().resetMappingAndUpdateButtons();
                 screen.selectedKey = null;
-                selector.setMessage(label());
             }
+            if (ok) selector.setMessage(label());
             b.setMessage(Component.literal(ok ? "Loaded" : "Failed"));
         }).width(50).build());
 
@@ -67,7 +83,7 @@ public final class ProfileBar {
 
         delete.active = !Profiles.DEFAULT.equals(selected);
         row.addChild(delete);
-        layout.addToHeader(column);
+        return row;
     }
 
     static void select(String name) {
