@@ -1,0 +1,12 @@
+plugins { id "net.fabricmc.fabric-loom" version "1.17-SNAPSHOT" }
+
+version = "1.0.0+26.3"
+group = "dev.keybindprofiles"
+
+dependencies {
+    minecraft "com.mojang:minecraft:26.3"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.release = 25 }

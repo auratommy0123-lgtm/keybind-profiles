@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "keybindprofiles",
+  "version": "1.0.0",
+  "name": "Keybind Profiles",
+  "description": "Save and switch keybind profiles from the Key Binds screen.",
+  "environment": "client",
+  "mixins": ["keybindprofiles.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25" }
+}

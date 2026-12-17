@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.keybindprofiles.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["OptionsSubScreenMixin", "KeyBindsScreenAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}
